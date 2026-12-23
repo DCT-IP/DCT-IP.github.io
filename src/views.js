@@ -34,7 +34,7 @@ export function renderView(route, { profile, projects }) {
     const items = profile.resume.highlights.map((line) => `<li>${line}</li>`).join("");
     return `
       <h1>Resume</h1>
-      <p class="muted">Snapshot (${profile.resume.lastUpdated}) — place your PDF at <code>assets/Resume.pdf</code> to enable inline preview &amp; download.</p>
+      <p class="muted">Snapshot (${profile.resume.lastUpdated}) — PDF preview and download.</p>
       <p>${profile.resume.summary}</p>
       <ul>${items}</ul>
       <p>

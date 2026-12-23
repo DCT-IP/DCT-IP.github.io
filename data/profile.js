@@ -7,7 +7,7 @@ export const PROFILE = {
   linkedin: "https://www.linkedin.com/in/dheeman-chaitanya-thakur-47814338a/",
   email: "dheemanchaitanyathakur@gmail.com",
   resume: {
-    pdfPath: "./assets/Resume.pdf",
+    pdfPath: "/assets/Resume.pdf",
     lastUpdated: "2026",
     summary:
       "Mathematics and Computing student at Manipal Institute of Technology focused on backend engineering, systems programming, cybersecurity, and quantitative software.",
