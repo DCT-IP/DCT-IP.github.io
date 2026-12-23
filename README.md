@@ -85,33 +85,7 @@ Planned
 
 Additional technologies will be introduced only when they become part of the project.
 
----
 
-## Project Structure
-
-```text
-portfolio/
-│
-├── README.md
-├── index.html
-│
-├── css/
-├── js/
-├── assets/
-│   ├── images/
-│   ├── gifs/
-│   ├── icons/
-│   └── fonts/
-│
-├── pages/
-├── experiments/
-├── snippets/
-├── backend/
-├── docs/
-└── .gitignore
-```
-
----
 
 ## Inspiration
 
