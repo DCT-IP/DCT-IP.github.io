@@ -38,6 +38,66 @@ export function createCli({ inputEl, outputEl, profile, projects, onNavigate, on
     }
     if (cmd === "clear") return print("");
     print(`Unknown command '${cmd}'. Type 'help'.`);
+    // Inside execute(raw):
+if (cmd === "history") {
+  outputEl.textContent = history.length
+    ? history.map((entry, i) => `${i + 1}  ${entry}`).join("\n")
+    : "no commands in history";
+  return;
+}
+
+if (cmd === "boot") {
+  onBoot?.();
+  outputEl.textContent = "replaying BIOS sequence...";
+  return;
+}
+
+if (cmd === "neofetch") {
+  const privateCount = projects.filter((p) => p.private).length;
+  outputEl.textContent = [
+    `${profile.name} @ terminal`,
+    `education : ${profile.education}`,
+    `focus     : backend · systems · cybersecurity`,
+    `projects  : ${projects.length} total (${privateCount} private/rebuild)`,
+    `theme     : ${document.documentElement.dataset.theme || "auto"}`
+  ].join("\n");
+  return;
+}
+
+if (cmd.startsWith("grep ")) {
+  const term = raw.slice(5).trim().toLowerCase();
+  if (!term) {
+    outputEl.textContent = "usage: grep <keyword>";
+    return;
+  }
+  const matches = projects.filter((p) =>
+    [p.slug, p.name, p.tagline, p.writeup]
+      .filter(Boolean)
+      .some((field) => field.toLowerCase().includes(term))
+  );
+  outputEl.textContent = matches.length
+    ? matches.map((p) => `${p.slug} — ${p.tagline}`).join("\n")
+    : `no matches for '${term}'`;
+  return;
+}
+
+if (cmd.startsWith("copy ")) {
+  const target = cmd.slice(5).trim().toLowerCase();
+  const map = {
+    email: ["email", profile.email],
+    github: ["github", profile.github],
+    linkedin: ["linkedin", profile.linkedin]
+  };
+  if (!map[target]) {
+    outputEl.textContent = "usage: copy <email|github|linkedin>";
+    return;
+  }
+  const [label, value] = map[target];
+  onCopy?.(label, value);
+  outputEl.textContent = `copied ${label}`;
+  return;
+}
+
   }
 
   function handleKeydown(e) {

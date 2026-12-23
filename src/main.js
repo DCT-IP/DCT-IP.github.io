@@ -38,6 +38,19 @@ function navigate(path) {
   render(pushRoute(path));
 }
 
+async function copyText(label, value) {
+  if (!value) {
+    flashToast(toastEl, `${label}: unavailable`);
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(value);
+    flashToast(toastEl, `copied ${label}`);
+  } catch {
+    flashToast(toastEl, `copy failed — ${value}`);
+  }
+}
+
 try {
   document.querySelector(".site-title").textContent = PROFILE.name;
   document.querySelector(".intro").textContent = PROFILE.intro;
@@ -64,7 +77,9 @@ try {
       const applied = applyTheme(mode);
       syncThemeButtons(applied);
       return applied;
-    }
+    },
+    onBoot: () => runBootScreen({ force: true }),
+    onCopy: copyText
   });
 
   document.getElementById("cmd-form").addEventListener("submit", (e) => {
@@ -82,6 +97,18 @@ try {
   });
 
   document.addEventListener("click", (e) => {
+    const printBtn = e.target.closest("[data-print-resume]");
+    if (printBtn) {
+      window.print();
+      return;
+    }
+
+    const copyBtn = e.target.closest("[data-copy]");
+    if (copyBtn) {
+      copyText(copyBtn.dataset.copyLabel || "value", copyBtn.dataset.copy);
+      return;
+    }
+
     const link = e.target.closest("a[data-route]");
     if (!link) return;
     e.preventDefault();
@@ -94,24 +121,3 @@ try {
   console.error("Portfolio init failed:", err);
   bootEl?.classList.add("is-hidden");
 }
-async function copyText(label, value) {
-  if (!value) return flashToast(toastEl, `${label}: unavailable`);
-  try {
-    await navigator.clipboard.writeText(value);
-    flashToast(toastEl, `copied ${label}`);
-  } catch {
-    flashToast(toastEl, `copy failed — ${value}`);
-  }
-}
-
-document.addEventListener("click", (e) => {
-  const copyBtn = e.target.closest("[data-copy]");
-  if (copyBtn) {
-    copyText(copyBtn.dataset.copyLabel || "value", copyBtn.dataset.copy);
-    return;
-  }
-  const link = e.target.closest("a[data-route]");
-  if (!link) return;
-  e.preventDefault();
-  navigate(link.dataset.route);
-});
