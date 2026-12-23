@@ -1,0 +1,89 @@
+.project-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.project-item {
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.project-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--fg);
+  box-shadow: var(--glow);
+}
+
+.project-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.project-title {
+  font-family: "VT323", monospace;
+  font-size: 1.6rem;
+  text-decoration: none;
+  color: var(--fg-bright);
+}
+
+.project-cmd {
+  font-size: 0.82rem;
+  color: var(--fg-muted);
+}
+
+.badge-private {
+  border: 1px solid var(--border);
+  padding: 0.05rem 0.4rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.85rem;
+  margin: 1.25rem 0;
+}
+
+.photo-slot {
+  border: 1px dashed var(--border);
+  background: var(--bg-panel);
+  aspect-ratio: 16 / 10;
+  display: grid;
+  place-items: center;
+  color: var(--fg-muted);
+  font-size: 0.82rem;
+  overflow: hidden;
+}
+
+.photo-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.resume-frame-wrap {
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+}
+
+.meta-note {
+  border-left: 2px solid var(--fg);
+  padding-left: 0.85rem;
+  color: var(--fg-muted);
+  margin: 1rem 0;
+}

@@ -1,0 +1,61 @@
+.terminal-box {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 2rem;
+}
+
+.prompt-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.prompt-label {
+  color: var(--fg-bright);
+  user-select: none;
+  white-space: nowrap;
+}
+
+#cmd-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--fg-bright);
+  font: inherit;
+  caret-color: var(--fg-bright);
+}
+
+#cmd-output {
+  margin-top: 0.6rem;
+  font-size: 0.88rem;
+  color: var(--fg-muted);
+  white-space: pre-wrap;
+}
+
+#cmd-output:empty { display: none; }
+
+.cmd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+}
+
+.cmd-chip {
+  background: transparent;
+  border: 1px dashed var(--border);
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 0.76rem;
+  padding: 0.2rem 0.5rem;
+  cursor: pointer;
+}
+
+.cmd-chip:hover,
+.cmd-chip:focus-visible {
+  border-style: solid;
+  color: var(--fg-bright);
+  outline: none;
+}

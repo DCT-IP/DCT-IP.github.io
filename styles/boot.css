@@ -1,0 +1,63 @@
+.boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: var(--bg);
+  color: var(--fg);
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  transition: opacity 260ms ease, visibility 260ms ease;
+}
+
+.boot-screen.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.boot-panel {
+  width: min(560px, 100%);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  padding: 1.5rem;
+  box-shadow: var(--glow);
+}
+
+.boot-title {
+  font-family: "VT323", monospace;
+  font-size: clamp(2rem, 6vw, 2.8rem);
+  color: var(--fg-bright);
+  margin: 0 0 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+.boot-log {
+  font-size: 0.85rem;
+  color: var(--fg-muted);
+  min-height: 5.5rem;
+  white-space: pre-wrap;
+  margin: 0 0 1rem;
+}
+
+.boot-bar-track {
+  height: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  overflow: hidden;
+}
+
+.boot-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--fg);
+  box-shadow: var(--glow);
+  transition: width 140ms linear;
+}
+
+.boot-hint {
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--fg-muted);
+  text-align: right;
+}

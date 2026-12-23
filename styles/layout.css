@@ -1,0 +1,102 @@
+.shell {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 2.25rem 1.25rem 4rem;
+  animation: crt-flicker 6s steps(2, end) infinite;
+}
+
+header {
+  border-bottom: 1px dashed var(--border);
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.site-title {
+  font-family: "VT323", monospace;
+  font-size: clamp(2.8rem, 7vw, 4.2rem);
+  line-height: 0.95;
+  letter-spacing: 0.04em;
+  margin: 0;
+  color: var(--fg-bright);
+  text-shadow: var(--glow);
+}
+
+.intro {
+  margin: 0.5rem 0 1rem;
+  color: var(--fg-muted);
+  font-size: 0.95rem;
+}
+
+.theme-switch {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+}
+
+.theme-switch button {
+  background: transparent;
+  border: 0;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.3rem 0.55rem;
+  cursor: pointer;
+}
+
+.theme-switch button[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}
+
+nav a {
+  text-decoration: none;
+  font-weight: 500;
+}
+
+nav a.active::before {
+  content: "> ";
+}
+
+.toast {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1000;
+  background: var(--bg-panel);
+  border: 1px solid var(--fg);
+  color: var(--fg-bright);
+  padding: 0.55rem 0.85rem;
+  font-size: 0.82rem;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border);
+  font-size: 0.82rem;
+  color: var(--fg-muted);
+}
