@@ -19,9 +19,10 @@ to send deep links back through the app router. Python's simple server does not
 implement that fallback; to test a deep link locally, use
 `/?p=/projects/quant-risk` or navigate from the desktop.
 
-When a release changes HTML and assets together, update their version query
-strings in `index.html` and the matching module imports. This prevents a new
-page from using an older script or stylesheet at the same URL.
+The stylesheet links, entry script, and import map in `index.html` share a
+release version. For a new release, update that version throughout the page.
+Add new JavaScript modules to the import map so indirect imports use the same
+release as the entry script.
 
 ## Current features
 

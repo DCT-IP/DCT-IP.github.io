@@ -25,6 +25,12 @@ try {
   await load("/");
   check("Desktop boots without opening Projects", !$(".app-window") && $(".desktop-icon"));
   check("All local stylesheets load", [...doc.querySelectorAll('link[rel="stylesheet"]')].filter(link => !link.href.includes("googleapis")).every(link => link.sheet));
+  const entryUrl = new URL($('script[type="module"][src]').src);
+  const assets = win.performance.getEntriesByType("resource").map(entry => new URL(entry.name))
+    .filter(url => url.origin === win.location.origin && /\.(?:js|css)$/.test(url.pathname));
+  const themeRequests = assets.filter(url => url.pathname === "/src/theme.js");
+  check("Direct and indirect desktop assets use the same release", entryUrl.searchParams.has("v") &&
+    assets.every(url => url.searchParams.get("v") === entryUrl.searchParams.get("v")) && themeRequests.length === 1);
   check("Desktop stylesheet applies", win.getComputedStyle($(".desktop-shell")).display === "grid");
   check("Seven desktop applications", doc.querySelectorAll(".desktop-icon").length === 7);
   click('[data-route="/about"]');
