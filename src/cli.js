@@ -1,4 +1,4 @@
-import { COMMAND_NAMES, HELP_LINES } from "../data/commands.js";
+import { COMMAND_NAMES, HELP_LINES } from "../data/commands.js?v=desktop-1";
 export function createCli({ inputEl, outputEl, profile, projects, onNavigate, onTheme, onBoot, onCopy }) {
   const history = [];
   let index = 0;

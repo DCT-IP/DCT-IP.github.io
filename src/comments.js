@@ -1,4 +1,4 @@
-import { PROJECTS } from "../data/projects.js";
+import { PROJECTS } from "../data/projects.js?v=desktop-1";
 import { escapeHtml as esc } from "./html.js";
 
 const repository = "DCT-IP/DCT-IP.github.io";

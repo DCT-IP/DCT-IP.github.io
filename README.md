@@ -19,6 +19,10 @@ to send deep links back through the app router. Python's simple server does not
 implement that fallback; to test a deep link locally, use
 `/?p=/projects/quant-risk` or navigate from the desktop.
 
+When a release changes HTML and assets together, update their version query
+strings in `index.html` and the matching module imports. This prevents a new
+page from using an older script or stylesheet at the same URL.
+
 ## Current features
 
 - A staged, skippable boot sequence, shown once per tab session.
