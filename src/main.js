@@ -1,123 +1,90 @@
 import { PROFILE } from "../data/profile.js";
 import { PROJECTS } from "../data/projects.js";
-import { getInitialRoute, normalizePath, pushRoute } from "./router.js";
+import { APPS, appForRoute } from "../data/apps.js";
+import { getInitialRoute, pushRoute, replaceRoute } from "./router.js";
 import { applyTheme, initTheme } from "./theme.js";
 import { renderView } from "./views.js";
 import { createCli } from "./cli.js";
-import { animateRouteSwap, flashToast } from "./motion.js";
+import { flashToast } from "./motion.js";
 import { runBootScreen } from "./boot.js";
+import { createWindowManager } from "./window-manager.js";
+import { icon } from "./icons.js";
+import { mountComments } from "./comments.js";
+import { mountProjectWriteup } from "./project-writeup.js";
+import { escapeHtml } from "./html.js";
 
-const bootEl = document.getElementById("boot-screen");
-if (bootEl) bootEl.dataset.booted = "1";
-
+const toast = message => flashToast(document.getElementById("toast"), message);
 initTheme();
-runBootScreen();
-
-const appEl = document.getElementById("app");
-const navLinks = Array.from(document.querySelectorAll("#top-nav a"));
-const toastEl = document.getElementById("toast");
-const themeButtons = Array.from(document.querySelectorAll(".theme-switch button"));
-
-function syncThemeButtons(mode) {
-  themeButtons.forEach((btn) => {
-    btn.setAttribute("aria-pressed", String(btn.dataset.themeMode === mode));
-  });
-}
-
-function render(path) {
-  const route = normalizePath(path);
-  navLinks.forEach((a) => {
-    const matchProjects = route.startsWith("/projects") && a.dataset.route === "/projects";
-    a.classList.toggle("active", a.dataset.route === route || matchProjects);
-  });
-  appEl.innerHTML = renderView(route, { profile: PROFILE, projects: PROJECTS });
-  animateRouteSwap(appEl);
-}
-
-function navigate(path) {
-  render(pushRoute(path));
-}
+document.getElementById("desktop-icons").innerHTML = APPS.map(app =>
+  `<a class="desktop-icon" href="${app.route}" data-route="${app.route}" title="${escapeHtml(app.caption)}">${icon(app.icon)}<span>${escapeHtml(app.title)}</span></a>`
+).join("");
 
 async function copyText(label, value) {
-  if (!value) {
-    flashToast(toastEl, `${label}: unavailable`);
-    return;
-  }
-  try {
-    await navigator.clipboard.writeText(value);
-    flashToast(toastEl, `copied ${label}`);
-  } catch {
-    flashToast(toastEl, `copy failed — ${value}`);
-  }
+  try { await navigator.clipboard.writeText(value); toast(`Copied ${label}`); return true; }
+  catch { toast(`Copy unavailable. ${value}`); return false; }
 }
+function syncThemeButtons() {
+  document.querySelectorAll("[data-theme-mode]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.themeMode === (document.documentElement.dataset.theme || "auto"))));
+}
+document.addEventListener("themechange", syncThemeButtons);
 
-try {
-  document.querySelector(".site-title").textContent = PROFILE.name;
-  document.querySelector(".intro").textContent = PROFILE.intro;
-  document.querySelector(".prompt-label").textContent = PROFILE.promptUser;
-
-  const currentTheme = localStorage.getItem("dct_ip_theme") || "auto";
-  syncThemeButtons(currentTheme);
-
-  themeButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const mode = applyTheme(btn.dataset.themeMode);
-      syncThemeButtons(mode);
-      flashToast(toastEl, `theme: ${mode}`);
+const manager = createWindowManager({
+  layer: document.getElementById("windows"),
+  taskbar: document.getElementById("window-tasks"),
+  onActive: record => {
+    pushRoute(record?.route || "/");
+    document.title = record ? `${record.title} // DCT-IP` : "DCT-IP // Desktop";
+  },
+  onMount: record => {
+    if (record.id === "comments") return mountComments(record.body, record.route, navigate);
+    if (record.id === "projects") return mountProjectWriteup(record.body);
+    if (record.id !== "terminal") return;
+    const input = record.body.querySelector("#cmd-input");
+    const cli = createCli({
+      inputEl: input, outputEl: record.body.querySelector("#cmd-output"),
+      profile: PROFILE, projects: PROJECTS, onNavigate: navigate,
+      onTheme: applyTheme, onBoot: () => runBootScreen({ force: true }), onCopy: copyText
     });
-  });
+    record.body.querySelector("#cmd-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const command = input.value;
+      input.value = "";
+      cli.execute(command);
+    });
+    input.addEventListener("keydown", cli.handleKeydown);
+    record.body.querySelector(".cmd-chips").addEventListener("click", event => {
+      const button = event.target.closest("[data-cmd]");
+      if (button) cli.execute(button.dataset.cmd);
+    });
+  }
+});
 
-  const cli = createCli({
-    inputEl: document.getElementById("cmd-input"),
-    outputEl: document.getElementById("cmd-output"),
-    profile: PROFILE,
-    projects: PROJECTS,
-    onNavigate: navigate,
-    onTheme: (mode) => {
-      const applied = applyTheme(mode);
-      syncThemeButtons(applied);
-      return applied;
-    },
-    onBoot: () => runBootScreen({ force: true }),
-    onCopy: copyText
-  });
-
-  document.getElementById("cmd-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    cli.execute(e.currentTarget.elements["cmd-input"].value);
-    e.currentTarget.reset();
-  });
-
-  document.getElementById("cmd-input").addEventListener("keydown", cli.handleKeydown);
-
-  document.querySelector(".cmd-chips")?.addEventListener("click", (e) => {
-    const chip = e.target.closest("[data-cmd]");
-    if (!chip) return;
-    cli.execute(chip.dataset.cmd);
-  });
-
-  document.addEventListener("click", (e) => {
-    const printBtn = e.target.closest("[data-print-resume]");
-    if (printBtn) {
-      window.print();
-      return;
-    }
-
-    const copyBtn = e.target.closest("[data-copy]");
-    if (copyBtn) {
-      copyText(copyBtn.dataset.copyLabel || "value", copyBtn.dataset.copy);
-      return;
-    }
-
-    const link = e.target.closest("a[data-route]");
-    if (!link) return;
-    e.preventDefault();
-    navigate(link.dataset.route);
-  });
-
-  window.addEventListener("popstate", () => render(window.location.pathname));
-  render(getInitialRoute());
-} catch (err) {
-  console.error("Portfolio init failed:", err);
-  bootEl?.classList.add("is-hidden");
+function renderRoute(route) {
+  if (route === "/") { manager.showDesktop(); return; }
+  manager.open(appForRoute(route), route, renderView(route, { profile: PROFILE, projects: PROJECTS }));
 }
+function navigate(path) { renderRoute(pushRoute(path)); }
+
+document.addEventListener("click", event => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const target = event.target.closest("[data-route], [data-theme-mode], [data-copy], [data-replay-boot]");
+  if (!target) return;
+  if (target.dataset.route) { event.preventDefault(); navigate(target.dataset.route); }
+  else if (target.dataset.themeMode) { applyTheme(target.dataset.themeMode); toast("Appearance updated"); }
+  else if (target.dataset.copy) copyText(target.dataset.copyLabel || "value", target.dataset.copy);
+  else if (target.hasAttribute("data-replay-boot")) runBootScreen({ force: true });
+});
+document.getElementById("show-desktop").addEventListener("click", () => navigate("/"));
+window.addEventListener("popstate", () => renderRoute(replaceRoute(window.location.pathname)));
+function updateClock() {
+  const now = new Date();
+  const clock = document.getElementById("clock");
+  clock.dateTime = now.toISOString();
+  clock.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  clock.title = now.toLocaleDateString([], { dateStyle: "full" });
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+renderRoute(getInitialRoute());
+runBootScreen();

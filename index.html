@@ -3,103 +3,57 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>DCT-IP // Terminal Portfolio</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap"
-    rel="stylesheet"
-  />
-  <!-- Share card (Open Graph / Twitter) -->
-  <meta name="description" content="DCT-IP — backend engineer, systems programmer, cybersecurity enthusiast." />
-  <meta property="og:title" content="DCT-IP // Terminal Portfolio" />
-  <meta property="og:description" content="Amber CRT terminal portfolio: systems, backend, cybersecurity, and quant projects." />
+  <meta name="theme-color" content="#171009" />
+  <title>DCT-IP // Desktop</title>
+  <meta name="description" content="DCT-IP's personal desktop. Read project write-ups, leave feedback, and explore the terminal." />
+  <meta property="og:title" content="DCT-IP // Desktop" />
+  <meta property="og:description" content="A small desktop for projects, engineering notes, and experiments." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://dct-ip.github.io/" />
-  <meta property="og:image" content="https://dct-ip.github.io/assets/og-terminal.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-
-  <link rel="stylesheet" href="./styles/tokens.css" />
-  <link rel="stylesheet" href="./styles/base.css" />
-  <link rel="stylesheet" href="./styles/layout.css" />
-  <link rel="stylesheet" href="./styles/terminal.css" />
-  <link rel="stylesheet" href="./styles/views.css" />
-  <link rel="stylesheet" href="./styles/boot.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/tokens.css" />
+  <link rel="stylesheet" href="/styles/base.css" />
+  <link rel="stylesheet" href="/styles/desktop.css" />
+  <link rel="stylesheet" href="/styles/terminal.css" />
+  <link rel="stylesheet" href="/styles/views.css" />
+  <link rel="stylesheet" href="/styles/boot.css" />
 </head>
 <body>
-  <div id="boot-screen" class="boot-screen" role="dialog" aria-label="Loading terminal">
+  <a class="skip-link" href="#desktop-icons">Skip to desktop apps</a>
+  <div id="boot-screen" class="boot-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="boot-title" aria-hidden="true">
     <div class="boot-panel">
-      <div class="boot-title">DCT-IP // BIOS</div>
-      <pre id="boot-log" class="boot-log"></pre>
-      <div class="boot-bar-track" aria-hidden="true">
-        <div id="boot-bar-fill" class="boot-bar-fill"></div>
-      </div>
-      <div class="boot-hint">click or press any key to skip</div>
+      <div class="boot-eyebrow">PERSONAL COMPUTING ENVIRONMENT / V0.2</div>
+      <h1 id="boot-title" class="boot-title">DCT<span> / </span>OS</h1>
+      <p class="muted">A small space for things I build.</p>
+      <pre id="boot-log" class="boot-log" aria-hidden="true"></pre>
+      <div class="boot-progress"><span id="boot-status" role="status">Starting desktop</span><span id="boot-percent" aria-hidden="true">0%</span></div>
+      <div id="boot-progress" class="boot-bar-track" role="progressbar" aria-label="Desktop startup" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="boot-bar-fill" class="boot-bar-fill"></div></div>
+      <button id="boot-skip" type="button">Skip startup →</button>
+      <span class="boot-hint">or press any key</span>
     </div>
   </div>
-
-  <div class="shell">
-    <header>
-      <div class="header-top">
-        <h1 class="site-title">DCT-IP</h1>
-        <div class="theme-switch" role="group" aria-label="Theme mode">
-          <button type="button" data-theme-mode="auto" aria-pressed="true">auto</button>
-          <button type="button" data-theme-mode="dark" aria-pressed="false">dark</button>
-          <button type="button" data-theme-mode="light" aria-pressed="false">light</button>
-        </div>
-      </div>
-      <p class="intro">backend engineer · systems programmer · cybersecurity enthusiast</p>
-      <nav id="top-nav" aria-label="Primary">
-        <a href="/" data-route="/">Home</a>
-        <a href="/about" data-route="/about">About</a>
-        <a href="/projects" data-route="/projects">Projects</a>
-        <a href="/resume" data-route="/resume">Resume</a>
-        <a href="/contact" data-route="/contact">Contact</a>
-      </nav>
+  <div id="desktop-shell" class="desktop-shell">
+    <header class="system-bar">
+      <a class="system-brand" href="/" data-route="/" aria-label="Show desktop">DCT<span>/</span>OS <small>0.2</small></a>
+      <span class="system-label">PERSONAL WORKSPACE</span>
+      <div class="system-status"><span class="status-dot" aria-hidden="true"></span><span>local session</span><time id="clock"></time></div>
     </header>
-
-    <section class="terminal-box" aria-label="Terminal command bar">
-      <form id="cmd-form" autocomplete="off">
-        <div class="prompt-row">
-          <label for="cmd-input" class="prompt-label">guest@dct-ip:~$</label>
-          <input
-            id="cmd-input"
-            type="text"
-            spellcheck="false"
-            autocomplete="off"
-            autocapitalize="off"
-            autocorrect="off"
-            enterkeyhint="send"
-            placeholder="type 'help' (Tab to complete, ↑/↓ history)"
-          />
-        </div>
-      </form>
-      <div id="cmd-output" role="status" aria-live="polite"></div>
-      <div class="cmd-chips" aria-label="Quick commands">
-        <button type="button" class="cmd-chip" data-cmd="help">help</button>
-        <button type="button" class="cmd-chip" data-cmd="ls">ls</button>
-        <button type="button" class="cmd-chip" data-cmd="open quant-risk">open quant-risk</button>
-        <button type="button" class="cmd-chip" data-cmd="resume">resume</button>
-        <button type="button" class="cmd-chip" data-cmd="clear">clear</button>
-      </div>
-    </section>
-
-    <main id="app"></main>
-
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-    <footer>
-      <span>Type <code>help</code> for commands · adapts automatically to your system theme.</span>
+    <main id="desktop" class="desktop" aria-label="Desktop">
+      <nav id="desktop-icons" class="desktop-icons" aria-label="Desktop apps" tabindex="-1"></nav>
+      <div class="desktop-wallpaper" aria-hidden="true"><span class="wallpaper-kicker">ENGINEER'S WORKSPACE</span><div>DCT<span>/</span>IP</div><p>build. break. understand.</p><span class="wallpaper-rule"></span><small>BACKEND · SYSTEMS · QUANT · AI/ML</small></div>
+      <div class="desktop-note"><span class="status-dot" aria-hidden="true"></span> Welcome in. Open an app to explore.<span class="desktop-hint">Single click to open · drag a title bar to move</span></div>
+      <div id="windows" class="windows" aria-label="Open application windows"></div>
+    </main>
+    <footer class="taskbar">
+      <button id="show-desktop" class="desktop-button" type="button" aria-label="Show desktop" title="Minimize all windows">▦ <span>Desktop</span></button>
+      <nav id="window-tasks" class="window-tasks" aria-label="Running apps"></nav>
+      <button class="settings-shortcut" type="button" data-route="/settings" aria-label="Open appearance settings">⚙</button>
     </footer>
   </div>
-
-  <script type="module" src="./src/main.js"></script>
-  <script>
-    window.setTimeout(function () {
-      var s = document.getElementById("boot-screen");
-      if (s && !s.dataset.booted) s.classList.add("is-hidden");
-    }, 4000);
-  </script>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">This desktop needs JavaScript. You can still <a href="/assets/Resume.pdf">read my resume</a> or <a href="https://github.com/DCT-IP">visit GitHub</a>.</p></noscript>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>

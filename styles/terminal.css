@@ -18,6 +18,7 @@
 }
 
 #cmd-input {
+  min-width: 0;
   flex: 1;
   background: transparent;
   border: none;
@@ -25,6 +26,11 @@
   color: var(--fg-bright);
   font: inherit;
   caret-color: var(--fg-bright);
+}
+
+@media (max-width: 420px) {
+  .prompt-row { align-items: stretch; flex-direction: column; gap: .25rem; }
+  #cmd-input { width: 100%; padding: .4rem 0; font-size: 16px; }
 }
 
 #cmd-output {

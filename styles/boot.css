@@ -1,63 +1,13 @@
-.boot-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  background: var(--bg);
-  color: var(--fg);
-  display: grid;
-  place-items: center;
-  padding: 1.5rem;
-  transition: opacity 260ms ease, visibility 260ms ease;
-}
-
-.boot-screen.is-hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.boot-panel {
-  width: min(560px, 100%);
-  border: 1px solid var(--border);
-  background: var(--bg-panel);
-  padding: 1.5rem;
-  box-shadow: var(--glow);
-}
-
-.boot-title {
-  font-family: "VT323", monospace;
-  font-size: clamp(2rem, 6vw, 2.8rem);
-  color: var(--fg-bright);
-  margin: 0 0 0.75rem;
-  letter-spacing: 0.05em;
-}
-
-.boot-log {
-  font-size: 0.85rem;
-  color: var(--fg-muted);
-  min-height: 5.5rem;
-  white-space: pre-wrap;
-  margin: 0 0 1rem;
-}
-
-.boot-bar-track {
-  height: 10px;
-  border: 1px solid var(--border);
-  background: transparent;
-  overflow: hidden;
-}
-
-.boot-bar-fill {
-  height: 100%;
-  width: 0%;
-  background: var(--fg);
-  box-shadow: var(--glow);
-  transition: width 140ms linear;
-}
-
-.boot-hint {
-  margin-top: 0.75rem;
-  font-size: 0.75rem;
-  color: var(--fg-muted);
-  text-align: right;
-}
+.boot-screen { position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center; background: var(--bg); padding: 20px; transition: opacity 250ms, visibility 250ms; }
+.boot-screen.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.boot-panel { width: min(600px, 100%); padding: clamp(20px, 5vw, 42px); border: 1px solid var(--border); background: var(--bg-panel); box-shadow: 8px 8px 0 var(--bg); }
+.boot-eyebrow { font-size: .6rem; letter-spacing: .15em; color: var(--fg-muted); }
+.boot-title { font-size: clamp(3.5rem, 10vw, 5rem); margin: 18px 0 0; letter-spacing: -.03em; }
+.boot-title span { color: var(--fg-muted); }
+.boot-panel > p { margin-top: 0; font-size: .8rem; }
+.boot-log { min-height: 150px; font-size: .75rem; line-height: 1.9; white-space: pre-wrap; color: var(--fg-muted); border-top: 1px dashed var(--border); padding-top: 18px; margin-top: 22px; }
+.boot-progress { display: flex; justify-content: space-between; font-size: .65rem; margin-bottom: 7px; }
+.boot-bar-track { height: 8px; border: 1px solid var(--border); padding: 1px; margin-bottom: 22px; }
+.boot-bar-fill { height: 100%; width: 0%; background: var(--fg); transition: width 200ms ease; }
+#boot-skip { font-size: .75rem; }
+.boot-hint { display: inline-block; margin-left: 12px; font-size: .65rem; color: var(--fg-muted); }

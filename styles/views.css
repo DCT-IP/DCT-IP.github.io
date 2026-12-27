@@ -87,3 +87,26 @@
   color: var(--fg-muted);
   margin: 1rem 0;
 }
+
+.back-link { display: inline-block; margin-bottom: 1.5rem; font-size: .75rem; }
+.article-body { line-height: 1.85; }
+.article-body pre { background: var(--bg); border: 1px solid var(--border); padding: 1rem; white-space: pre; overflow-x: auto; font-size: .8rem; }
+.article-body code { color: var(--fg-bright); }
+
+.feedback-form label { display: grid; gap: 6px; }
+.feedback-form textarea, #comment-topic {
+  min-width: 0;
+  max-width: 100%;
+  padding: .55rem .7rem;
+  color: var(--fg-bright);
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.feedback-form textarea { width: 100%; resize: vertical; }
+.feedback-list { list-style: none; padding: 0; }
+.feedback-list li { padding: .8rem 0; border-bottom: 1px solid var(--border); }
+.feedback-list p { white-space: pre-wrap; margin: .35rem 0; }
+@media (max-width: 700px) {
+  .feedback-form textarea { font-size: 16px; }
+  .project-cmd { overflow-wrap: anywhere; }
+}

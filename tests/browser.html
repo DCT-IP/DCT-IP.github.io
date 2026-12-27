@@ -1,0 +1,9 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Desktop browser checks</title>
+<style>body{font:14px monospace;background:#111;color:#eee}iframe{border:1px solid #555;width:1100px;height:760px}pre{white-space:pre-wrap}.pass{color:#8d9}.fail{color:#f88}</style>
+<h1>Desktop browser checks</h1>
+<p>Run from the local HTTP server. Temporary test drafts and preferences are restored after the checks.</p>
+<pre id="results">Running...</pre>
+<iframe id="site" title="Desktop under test" src="/"></iframe>
+<script type="module" src="./browser.js"></script>

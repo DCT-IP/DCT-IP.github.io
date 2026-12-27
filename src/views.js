@@ -1,86 +1,22 @@
+import { escapeHtml as esc } from "./html.js";
+import { renderComments } from "./comments.js";
+import { THEMES, getTheme } from "./theme.js";
+
 export function renderProjectList(projects) {
-  return `
-    <ul class="project-list">
-      ${projects.map((p) => `
-        <li class="project-item">
-          <div class="project-head">
-            <a class="project-title" href="/projects/${p.slug}" data-route="/projects/${p.slug}">${p.name}</a>
-            <span class="project-cmd">open ${p.slug}</span>
-          </div>
-          <div class="muted">${p.tagline}</div>
-        </li>
-      `).join("")}
-    </ul>
-  `;
+  return `<ul class="project-list">${projects.map(project => `<li class="project-item"><div class="project-head"><a class="project-title" href="/projects/${esc(project.slug)}" data-route="/projects/${esc(project.slug)}">${esc(project.name)}</a><span class="project-cmd">open ${esc(project.slug)}</span></div><div class="muted">${esc(project.tagline)}</div></li>`).join("")}</ul>`;
 }
-
 export function renderView(route, { profile, projects }) {
-  if (route === "/" || route === "/home" || route === "/projects") {
-    return `<h1>Projects</h1>${renderProjectList(projects)}`;
-  }
-
-  if (route === "/about") {
-    return `
-      <h1>About</h1>
-      <p><strong>${profile.education}</strong>.</p>
-      <h2>Interests</h2>
-      <p>${profile.interests}</p>
-      <h2>Campus</h2>
-      <p>${profile.campus}</p>
-    `;
-  }
-
-  if (route === "/resume") {
-    const items = profile.resume.highlights.map((line) => `<li>${line}</li>`).join("");
-    return `
-      <h1>Resume</h1>
-      <p class="muted">Snapshot (${profile.resume.lastUpdated}) — PDF preview and download.</p>
-      <p>${profile.resume.summary}</p>
-      <ul>${items}</ul>
-      <p>
-        <a href="${profile.resume.pdfPath}" target="_blank" rel="noreferrer">Open / Download PDF</a>
-      </p>
-      <div class="resume-frame-wrap">
-        <object data="${profile.resume.pdfPath}" type="application/pdf" width="100%" height="640">
-          <p class="muted">PDF preview unavailable in this browser. Use the link above to open <code>assets/Resume.pdf</code>.</p>
-        </object>
-      </div>
-    `;
-  }
-
-  if (route === "/contact") {
-    return `
-      <h1>Contact</h1>
-      <ul>
-        <li>GitHub: <a href="${profile.github}" target="_blank" rel="noreferrer">${profile.github}</a></li>
-        <li>LinkedIn: <a href="${profile.linkedin}" target="_blank" rel="noreferrer">${profile.linkedin}</a></li>
-        <li>Email: <a href="mailto:${profile.email}">${profile.email}</a></li>
-        <li>Resume: <a href="/resume" data-route="/resume">/resume</a></li>
-      </ul>
-    `;
-  }
-
+  if (route === "/comments" || route.startsWith("/comments/")) return renderComments(route);
+  if (route === "/projects") return `<div class="eyebrow">THE PROJECT CABINET / ${projects.length} ENTRIES</div><h1>Things I've built.</h1><p class="muted">Experiments in software, systems, and quantitative thinking.</p>${renderProjectList(projects)}`;
+  if (route === "/about") return `<div class="eyebrow">HELLO, WORLD.</div><h1>I'm ${esc(profile.name)}.</h1><p class="about-lead">${esc(profile.intro)}</p><p>${esc(profile.education)}.</p><h2>What keeps me curious</h2><p>${esc(profile.interests)}</p><h2>Beyond the keyboard</h2><p>${esc(profile.campus)}</p><div class="action-row"><a class="button-link" href="/projects" data-route="/projects">Explore projects ↗</a><a class="button-link" href="/contact" data-route="/contact">Say hello</a></div>`;
+  if (route === "/resume") return `<div class="eyebrow">EXPERIENCE & EDUCATION / ${esc(profile.resume.lastUpdated)}</div><h1>Resume.</h1><p>${esc(profile.resume.summary)}</p><ul>${profile.resume.highlights.map(line => `<li>${esc(line)}</li>`).join("")}</ul><div class="action-row"><a class="button-link" href="${esc(profile.resume.pdfPath)}" target="_blank" rel="noreferrer">Open PDF ↗</a><a class="button-link" href="${esc(profile.resume.pdfPath)}" download>Download ↓</a></div><div class="resume-frame-wrap"><object data="${esc(profile.resume.pdfPath)}" type="application/pdf" width="100%" height="600" aria-label="Resume PDF"><p class="muted">Preview unavailable. Use the link above to open the resume.</p></object></div>`;
+  if (route === "/contact") return `<div class="eyebrow">KEEP IN TOUCH</div><h1>Let's connect.</h1><p class="muted">Find me around the internet, or drop a note.</p><ul class="contact-list"><li><small>EMAIL</small><a href="mailto:${esc(profile.email)}">${esc(profile.email)}</a></li><li><small>GITHUB</small><a href="${esc(profile.github)}" target="_blank" rel="noreferrer">${esc(profile.github)}</a></li><li><small>LINKEDIN</small><a href="${esc(profile.linkedin)}" target="_blank" rel="noreferrer">Dheeman Chaitanya Thakur ↗</a></li></ul><div class="action-row"><button type="button" data-copy="${esc(profile.email)}" data-copy-label="email">Copy email</button><a class="button-link" href="/resume" data-route="/resume">View resume</a></div>`;
+  if (route === "/settings") return `<div class="eyebrow">PREFERENCES</div><h1>Make it yours.</h1><p class="muted">Choose a palette for your workspace. Your preference stays in this browser.</p><div class="theme-grid" role="group" aria-label="Desktop theme">${THEMES.map(theme => `<button type="button" class="theme-card" data-theme-mode="${theme.id}" aria-pressed="${theme.id === getTheme()}"><span class="theme-swatches" aria-hidden="true">${theme.colors.map(color => `<i style="background:${color}"></i>`).join("")}</span><strong>${theme.name}</strong><small>${theme.description}</small></button>`).join("")}</div><h2>A familiar startup</h2><p class="muted">Startup plays once per browser session. Reduced-motion preferences are respected.</p><button type="button" data-replay-boot>Replay startup</button><h2>Getting around</h2><p>Click an icon to open an app. Use the taskbar to switch or restore windows. On a larger screen, drag a title bar or double-click it to expand.</p><p class="muted">Keyboard: Tab to a title bar, then use arrow keys to move it. Shift moves farther. Escape minimizes that window.</p>`;
+  if (route === "/terminal") return `<div class="eyebrow">DCT-OS / INTERACTIVE SHELL</div><h1>At your command.</h1><p class="muted">Try <code>help</code>. Use ↑ / ↓ for history and Tab to complete a command.</p><div class="terminal-box"><form id="cmd-form" autocomplete="off"><div class="prompt-row"><label for="cmd-input" class="prompt-label">${esc(profile.promptUser)}</label><input id="cmd-input" name="command" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="send" placeholder="type a command" aria-label="Terminal command"></div></form><div id="cmd-output" role="status" aria-live="polite"></div></div><div class="cmd-chips"><button type="button" class="cmd-chip" data-cmd="help">help</button><button type="button" class="cmd-chip" data-cmd="ls">ls</button><button type="button" class="cmd-chip" data-cmd="neofetch">neofetch</button><button type="button" class="cmd-chip" data-cmd="clear">clear</button></div>`;
   if (route.startsWith("/projects/")) {
-    const slug = route.slice("/projects/".length);
-    const project = projects.find((p) => p.slug === slug);
-    if (!project) {
-      return `<h1>404 // Project Not Found</h1><p class="muted">Unknown slug <code>${slug}</code>.</p>`;
-    }
-    const photos = project.photos.length
-      ? project.photos.map((src) => `<div class="photo-slot"><img src="${src}" alt="${project.name}" /></div>`).join("")
-      : `<div class="photo-slot">[ photo slot 01 ]</div><div class="photo-slot">[ photo slot 02 ]</div>`;
-    const repo = project.private
-      ? `<div class="meta-note">Code is private while being rebuilt.</div>`
-      : `<p>GitHub: <a href="${project.github}" target="_blank" rel="noreferrer">${project.github}</a></p>`;
-    return `
-      <h1>${project.name}</h1>
-      <p class="muted">${project.tagline}</p>
-      <p>${project.writeup}</p>
-      <div class="photo-grid">${photos}</div>
-      ${repo}
-      <p><a href="/projects" data-route="/projects">← Back to Projects</a></p>
-    `;
+    const project = projects.find(item => item.slug === route.slice(10));
+    if (!project) return `<h1>Project not found</h1><p>Unknown project: <code>${esc(route.slice(10))}</code>.</p><a href="/projects" data-route="/projects">Browse projects</a>`;
+    return `<a class="back-link" href="/projects" data-route="/projects">← All projects</a><div class="eyebrow">PROJECT / ${esc(project.slug)}</div><h1>${esc(project.name)}</h1><p class="about-lead">${esc(project.tagline)}</p><article class="article-body" data-project-post="${esc(project.slug)}" aria-label="Project write-up"><p class="muted">Loading write-up...</p></article>${project.photos.length ? `<div class="photo-grid">${project.photos.map(src => `<div class="photo-slot"><img src="${esc(src)}" alt="${esc(project.name)}" loading="lazy"></div>`).join("")}</div>` : ""}${project.private ? '<p class="meta-note">Code is private while being rebuilt.</p>' : `<div class="action-row"><a class="button-link" href="${esc(project.github)}" target="_blank" rel="noreferrer">View source on GitHub ↗</a></div>`}<p><a href="/comments/${esc(project.slug)}" data-route="/comments/${esc(project.slug)}">Comment on this project &rarr;</a></p>`;
   }
-
-  return `<h1>404 // Not Found</h1><p class="muted">Unknown path <code>${route}</code>.</p>`;
+  return `<h1>Nothing here yet.</h1><p>Unknown path: <code>${esc(route)}</code>.</p><a href="/" data-route="/">Return to desktop</a>`;
 }

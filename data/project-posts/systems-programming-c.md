@@ -1,0 +1,1 @@
+To master how software interfaces directly with memory, hardware abstractions, and network stacks before moving on to complex microcontroller architectures, real-time operating systems (RTOS), and device drivers.
